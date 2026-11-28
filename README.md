@@ -1,5 +1,7 @@
 # Comparador multimodal de Natal
 
+**Navegação** · [Rodar](#rodar) · [Uso](#uso) · [Google Maps](#google-maps) · [Código e estudo](docs/ENGENHARIA_REVERSA.md)
+
 Compare custo e tempo de carro, ônibus, bicicleta e caminhada usando suas estimativas.
 
 ## Rodar
@@ -36,3 +38,9 @@ cat exemplo.json | python app.py -
 A comparação recebe um objeto JSON com `origem`, `destino` e uma lista `modos` contendo de 1 a 4 objetos. Os modos reconhecidos são carro, ônibus, bicicleta e caminhada (`a-pe`); entradas inválidas são rejeitadas sem tentar calcular alternativas.
 
 Arquivos e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Entradas maiores são rejeitadas antes da comparação das alternativas.
+
+## Código e roteiro de estudo
+
+Como comparar alternativas se uma mesma viagem tem menos custo e maior tempo? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
+
+Mantido por [João Junior](https://github.com/juniordev830).
