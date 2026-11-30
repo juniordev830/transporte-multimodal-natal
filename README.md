@@ -1,5 +1,7 @@
 # Comparador multimodal de Natal
 
+**Navegação** · [Rodar](#rodar) · [Uso](#uso) · [Google Maps](#google-maps) · [Código e estudo](docs/ENGENHARIA_REVERSA.md)
+
 Compare custo e tempo de carro, ônibus, bicicleta e caminhada usando suas estimativas.
 
 ## Rodar
@@ -41,3 +43,13 @@ Arquivos e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Entrada
 ## Novo recurso
 
 `teto_reais` e `teto_minutos` são filtros opcionais para identificar os modos que cabem no orçamento e tempo do usuário. Não elimina a comparação original. Usa valores cadastrados, não tarifas atuais.
+
+## Código e roteiro de estudo
+
+Como comparar alternativas se uma mesma viagem tem menos custo e maior tempo? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
+
+Mantido por [João Junior](https://github.com/juniordev830).
+
+## Privacidade das rotas
+
+Consulte [tratamento de localização](docs/PRIVACIDADE_LOCALIZACAO.md) antes de usar endereços reais ou publicar relatórios.
