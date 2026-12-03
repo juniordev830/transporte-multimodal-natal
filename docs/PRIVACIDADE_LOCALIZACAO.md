@@ -6,4 +6,6 @@ Entradas, CSVs, relatórios e links Google Maps podem identificar residência, t
 
 Conserve arquivos de uma operação somente até concluir a finalidade; propõe-se excluir ao fim do turno ou, quando necessária reconciliação, em até 7 dias. A implantação ou operador precisa executar essa expiração também em backups e exports. O programa não controla arquivos externos nem oferece garantia de apagamento físico em SSDs ou cópias. Não há base técnica para adicionar banco, autenticação ou criptografia própria a um CLI que não persiste dados.
 
+Se o relatório for compartilhado e os destinatários não precisarem dos endereços, use `--sem-links` na exportação JSON ou CSV. Nesse modo, omita `origem` e `destino` na entrada para não registrá-los nem localmente. Caso já existam na entrada, eles são ignorados; isso não apaga o arquivo original. Avalie se horários, trajetos inferidos e outros dados do contexto ainda permitem identificar alguém.
+
 Abrir um link de rota transmite os endereços ao Google. O projeto `transito-google-routes-rn` também envia origem/destino à API quando `fonte=google`; a chave deve ficar em variável de ambiente, com restrições e quotas adequadas. Demais cálculos locais não precisam dessa chave. Revise finalidade, compartilhamento e fundamento aplicável antes de usar dados pessoais. Esta política técnica não certifica conformidade legal.

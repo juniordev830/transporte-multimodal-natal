@@ -35,7 +35,7 @@ Também é possível encadear a ferramenta com outro comando usando `-` como ent
 cat exemplo.json | python app.py -
 ```
 
-A comparação recebe um objeto JSON com `origem`, `destino` e uma lista `modos` contendo de 1 a 4 objetos. Os modos reconhecidos são carro, ônibus, bicicleta e caminhada (`a-pe`); entradas inválidas são rejeitadas sem tentar calcular alternativas.
+A comparação recebe um objeto JSON com `origem`, `destino` e uma lista `modos` contendo de 1 a 4 objetos. Com `--sem-links`, origem e destino podem ser omitidos. Os modos reconhecidos são carro, ônibus, bicicleta e caminhada (`a-pe`); entradas inválidas são rejeitadas sem tentar calcular alternativas.
 
 Arquivos e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Entradas maiores são rejeitadas antes da comparação das alternativas.
 
@@ -51,5 +51,7 @@ Como comparar alternativas se uma mesma viagem tem menos custo e maior tempo? O 
 Mantido por [João Junior](https://github.com/juniordev830).
 
 ## Privacidade das rotas
+
+Para compartilhar só custos e tempos, use `python app.py exemplo.json --sem-links` (JSON) ou `python app.py exemplo.json --csv --sem-links` (CSV). O programa não gera links nesse modo e mantém os mesmos cálculos. A saída padrão sem a opção continua incluindo os links.
 
 Consulte [tratamento de localização](docs/PRIVACIDADE_LOCALIZACAO.md) antes de usar endereços reais ou publicar relatórios.

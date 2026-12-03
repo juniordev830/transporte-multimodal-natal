@@ -8,13 +8,15 @@ def celula(valor):
     return valor
 
 
-def linhas(relatorio):
+def linhas(relatorio, *, incluir_links=True):
     for item in relatorio['opcoes']:
-        yield (item['modo'], item['minutos'], item['custo'], item['google_maps'],)
+        dados = (item['modo'], item['minutos'], item['custo'])
+        yield (*dados, item['google_maps']) if incluir_links else dados
 
 
-def escrever_csv(relatorio, destino):
+def escrever_csv(relatorio, destino, *, incluir_links=True):
     escritor = csv.writer(destino, delimiter=";", quoting=csv.QUOTE_ALL, lineterminator="\n")
-    escritor.writerow(('modo', 'minutos', 'custo', 'google_maps'))
-    for linha in linhas(relatorio):
+    colunas = ('modo', 'minutos', 'custo')
+    escritor.writerow((*colunas, 'google_maps') if incluir_links else colunas)
+    for linha in linhas(relatorio, incluir_links=incluir_links):
         escritor.writerow([celula(valor) for valor in linha])
