@@ -90,7 +90,10 @@ def run(data, *, incluir_links=True):
                        and (x["minutos"], x["custo"]) != (tempo, custo) for x in opcoes)
         if not dominada:
             melhores.append(item["modo"])
-    mais_barata = min(opcoes, key=lambda item: (item["custo"], item["minutos"], item["modo"]))
+    def por_custo(item):
+        return item["custo"], item["minutos"], item["modo"]
+
+    mais_barata = min(opcoes, key=por_custo)
     resultado = {"opcoes": opcoes, "alternativas_equilibradas": melhores,
                  "mais_rapida": opcoes[0]["modo"], "mais_barata": mais_barata["modo"]}
     if "teto_reais" in data or "teto_minutos" in data:
@@ -100,6 +103,10 @@ def run(data, *, incluir_links=True):
                    and (tempo_max is None or x["minutos"] <= tempo_max)]
         resultado["dentro_do_limite"] = [x["modo"] for x in viaveis]
         resultado["mais_rapida_dentro_do_limite"] = viaveis[0]["modo"] if viaveis else None
+        mais_barata_viavel = min(viaveis, key=por_custo, default=None)
+        resultado["mais_barata_dentro_do_limite"] = (
+            mais_barata_viavel["modo"] if mais_barata_viavel is not None else None
+        )
     return resultado
 
 
