@@ -42,7 +42,7 @@ Arquivos e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Entrada
 
 ## Novo recurso
 
-`teto_reais` e `teto_minutos` são filtros opcionais para identificar os modos que cabem no orçamento e tempo do usuário. Não elimina a comparação original. Usa valores cadastrados, não tarifas atuais.
+`teto_reais` e `teto_minutos` são filtros opcionais para identificar os modos que cabem no orçamento e tempo do usuário. No JSON com filtros, `mais_rapida_dentro_do_limite` e `mais_barata_dentro_do_limite` mostram as melhores opções viáveis. Para o menor custo, o desempate é pelo menor tempo e depois pelo nome do modo. Se nenhuma opção atender aos limites, os dois campos ficam `null`. A comparação geral e o CSV não mudam. Usa valores cadastrados, não tarifas atuais.
 
 ## Código e roteiro de estudo
 
