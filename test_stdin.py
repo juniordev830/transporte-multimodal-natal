@@ -1,5 +1,6 @@
 """The piped CLI should match its existing file-based entry point."""
 from pathlib import Path
+import json
 import subprocess
 import sys
 import unittest
@@ -23,6 +24,22 @@ class StdinInputTest(unittest.TestCase):
                 result = subprocess.run([sys.executable, str(app), "-"], input=payload, capture_output=True)
                 self.assertEqual(result.returncode, 2)
                 self.assertEqual(result.stdout, b"")
+                self.assertNotIn(b"Traceback", result.stderr)
+
+    def test_rejects_numbers_outside_finite_range_without_traceback(self):
+        app = Path(__file__).with_name("app.py")
+        for campo in ("minutos", "custo", "teto_reais", "teto_minutos"):
+            with self.subTest(campo=campo):
+                dados = {"modos": [{"modo": "a-pe", "minutos": 12, "custo": 0}]}
+                alvo = dados if campo.startswith("teto_") else dados["modos"][0]
+                alvo[campo] = 10 ** 400
+                result = subprocess.run(
+                    [sys.executable, str(app), "-", "--sem-links", "--csv"],
+                    input=json.dumps(dados).encode("utf-8"), capture_output=True, timeout=5,
+                )
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertEqual(result.stdout, b"")
+                self.assertIn("número finito".encode("utf-8"), result.stderr)
                 self.assertNotIn(b"Traceback", result.stderr)
 
     def test_rejects_oversized_json_from_file_and_stdin(self):
