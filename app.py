@@ -12,7 +12,11 @@ def texto(value):
 
 
 def numero(value, minimo=0):
-    if type(value) not in (int, float) or not isfinite(value) or value < minimo:
+    try:
+        finito = type(value) in (int, float) and isfinite(value)
+    except OverflowError:
+        finito = False
+    if not finito or value < minimo:
         raise ValueError(f"Use um número finito a partir de {minimo}.")
     return value
 
