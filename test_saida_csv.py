@@ -61,3 +61,46 @@ class ExportacaoCliTest(unittest.TestCase):
         result = self.executar_sem_links(dados)
         self.assertEqual(result.returncode, 2)
         self.assertIn("Modo desconhecido", result.stderr)
+
+    def test_csv_so_viaveis_aplica_os_dois_limites_sem_alterar_o_padrao(self):
+        dados = {
+            "teto_reais": 5, "teto_minutos": 30,
+            "modos": [
+                {"modo": "a-pe", "minutos": 31, "custo": 0},
+                {"modo": "carro", "minutos": 7, "custo": 6},
+                {"modo": "onibus", "minutos": 30, "custo": 5},
+                {"modo": "bicicleta", "minutos": 14, "custo": 0},
+            ],
+        }
+        result = self.executar_sem_links(dados, "--csv", "--so-viaveis")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        linhas = list(csv.reader(io.StringIO(result.stdout), delimiter=";"))
+        self.assertEqual(linhas, [
+            ["modo", "minutos", "custo"],
+            ["bicicleta", "14", "0"],
+            ["onibus", "30", "5"],
+        ])
+        completo = self.executar_sem_links(dados, "--csv")
+        self.assertEqual(completo.returncode, 0, completo.stderr)
+        self.assertEqual(len(completo.stdout.splitlines()), 5)
+
+    def test_csv_so_viaveis_sem_resultados_mantem_o_cabecalho(self):
+        dados = {
+            "teto_minutos": 7,
+            "modos": [{"modo": "a-pe", "minutos": 12, "custo": 0}],
+        }
+        result = self.executar_sem_links(dados, "--csv", "--so-viaveis")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, '"modo";"minutos";"custo"\n')
+
+    def test_csv_so_viaveis_exige_limite_e_formato_csv(self):
+        dados = {"modos": [{"modo": "a-pe", "minutos": 12, "custo": 0}]}
+        for entrada, flags, mensagem in (
+            (dados, ["--csv"], "Informe teto_reais ou teto_minutos"),
+            ({**dados, "teto_reais": 0}, [], "--so-viaveis exige --csv"),
+        ):
+            with self.subTest(flags=flags):
+                result = self.executar_sem_links(entrada, *flags, "--so-viaveis")
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, "")
+                self.assertIn(mensagem, result.stderr)

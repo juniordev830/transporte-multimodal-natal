@@ -138,7 +138,11 @@ def main():
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
     parser.add_argument("--csv", action="store_true", help="Exportar o tempo e o custo de cada modo de transporte em CSV")
     parser.add_argument("--sem-links", action="store_true", help="Comparar sem exigir endereços nem gerar links do Google Maps")
+    parser.add_argument("--so-viaveis", action="store_true",
+                        help="Exportar em CSV somente os modos dentro do tempo e orçamento informados")
     args = parser.parse_args()
+    if args.so_viaveis and not args.csv:
+        parser.error("--so-viaveis exige --csv.")
 
     try:
         entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
@@ -154,6 +158,11 @@ def main():
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
         result = run(data, incluir_links=not args.sem_links)
+        if args.so_viaveis:
+            if "dentro_do_limite" not in result:
+                raise ValueError("Informe teto_reais ou teto_minutos para usar --so-viaveis.")
+            viaveis = set(result["dentro_do_limite"])
+            result["opcoes"] = [item for item in result["opcoes"] if item["modo"] in viaveis]
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
