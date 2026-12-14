@@ -61,6 +61,10 @@ def rota(origem, destino, modo="carro", paradas=(), evitar_pedagios=False):
     return _url("dir/", params)
 
 
+def por_custo(item):
+    return item["custo"], item["minutos"], item["modo"]
+
+
 def run(data, *, incluir_links=True):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
@@ -94,9 +98,6 @@ def run(data, *, incluir_links=True):
                        and (x["minutos"], x["custo"]) != (tempo, custo) for x in opcoes)
         if not dominada:
             melhores.append(item["modo"])
-    def por_custo(item):
-        return item["custo"], item["minutos"], item["modo"]
-
     mais_barata = min(opcoes, key=por_custo)
     resultado = {"opcoes": opcoes, "alternativas_equilibradas": melhores,
                  "mais_rapida": opcoes[0]["modo"], "mais_barata": mais_barata["modo"]}
@@ -146,7 +147,11 @@ def main():
                         help="Exportar em CSV somente os modos dentro do tempo e orçamento informados")
     parser.add_argument("--so-equilibradas", action="store_true",
                         help="Exportar em CSV somente os modos sem alternativa melhor em tempo e custo")
+    parser.add_argument("--ordenar", choices=("tempo", "custo"),
+                        help="No CSV, ordenar por tempo (padrão) ou por custo")
     args = parser.parse_args()
+    if args.ordenar is not None and not args.csv:
+        parser.error("--ordenar exige --csv.")
     if args.so_viaveis and not args.csv:
         parser.error("--so-viaveis exige --csv.")
     if args.so_equilibradas and not args.csv:
@@ -181,6 +186,8 @@ def main():
 
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if args.csv:
+        if args.ordenar == "custo":
+            result["opcoes"].sort(key=por_custo)
         escrever_csv(result, sys.stdout, incluir_links=not args.sem_links)
     else:
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))

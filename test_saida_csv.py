@@ -130,3 +130,27 @@ class ExportacaoCliTest(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertEqual(result.stdout, "")
         self.assertIn("--so-equilibradas exige --csv", result.stderr)
+
+    def test_csv_ordena_pelo_custo_com_desempates_sem_mudar_o_padrao(self):
+        dados = {
+            "teto_reais": 4,
+            "modos": [
+                {"modo": "carro", "minutos": 5, "custo": 9},
+                {"modo": "a-pe", "minutos": 20, "custo": 0},
+                {"modo": "onibus", "minutos": 6, "custo": 2},
+                {"modo": "bicicleta", "minutos": 6, "custo": 2},
+            ],
+        }
+        for flags, expected in [
+            (("--csv",), ["carro", "bicicleta", "onibus", "a-pe"]),
+            (("--csv", "--ordenar=custo"), ["a-pe", "bicicleta", "onibus", "carro"]),
+            (("--csv", "--ordenar=custo", "--so-viaveis"), ["a-pe", "bicicleta", "onibus"]),
+        ]:
+            result = self.executar_sem_links(dados, *flags)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            rows = list(csv.reader(io.StringIO(result.stdout), delimiter=";"))
+            self.assertEqual([row[0] for row in rows[1:]], expected)
+        for flags in (("--ordenar=custo",), ("--csv", "--ordenar=invalido")):
+            result = self.executar_sem_links(dados, *flags)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(result.stdout, "")
