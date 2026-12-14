@@ -29,6 +29,11 @@ Versão inicial funcional por linha de comando, sem interface web. Usa apenas a 
 
 Use `python app.py exemplo.json --csv > relatorio.csv` para exportar o tempo e o custo de cada modo de transporte. O CSV usa ponto e vírgula, conserva a ordem do relatório e inclui o cabeçalho mesmo quando a seleção está vazia. O JSON continua sendo a saída padrão.
 
+Para comparar preços na planilha, adicione `--ordenar=custo` ao CSV.
+Empates são resolvidos pelo menor tempo e depois pelo nome do modo.
+Sem a opção, prevalece a ordem por tempo (também disponível com
+`--ordenar=tempo`). A ordem do JSON não muda.
+
 Para exportar só as alternativas equilibradas, use
 `python app.py exemplo.json --csv --so-equilibradas --sem-links`. Se outro
 modo é pelo menos tão rápido e tão barato e melhora um dos dois critérios, a
