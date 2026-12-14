@@ -144,9 +144,13 @@ def main():
     parser.add_argument("--sem-links", action="store_true", help="Comparar sem exigir endereços nem gerar links do Google Maps")
     parser.add_argument("--so-viaveis", action="store_true",
                         help="Exportar em CSV somente os modos dentro do tempo e orçamento informados")
+    parser.add_argument("--so-equilibradas", action="store_true",
+                        help="Exportar em CSV somente os modos sem alternativa melhor em tempo e custo")
     args = parser.parse_args()
     if args.so_viaveis and not args.csv:
         parser.error("--so-viaveis exige --csv.")
+    if args.so_equilibradas and not args.csv:
+        parser.error("--so-equilibradas exige --csv.")
 
     try:
         entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
@@ -162,6 +166,9 @@ def main():
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
         result = run(data, incluir_links=not args.sem_links)
+        if args.so_equilibradas:
+            equilibradas = set(result["alternativas_equilibradas"])
+            result["opcoes"] = [item for item in result["opcoes"] if item["modo"] in equilibradas]
         if args.so_viaveis:
             if "dentro_do_limite" not in result:
                 raise ValueError("Informe teto_reais ou teto_minutos para usar --so-viaveis.")
