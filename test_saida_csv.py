@@ -104,3 +104,29 @@ class ExportacaoCliTest(unittest.TestCase):
                 self.assertEqual(result.returncode, 2)
                 self.assertEqual(result.stdout, "")
                 self.assertIn(mensagem, result.stderr)
+
+    def test_csv_so_equilibradas_preserva_empates_e_combina_com_tetos(self):
+        dados = {
+            "teto_reais": 4,
+            "modos": [
+                {"modo": "carro", "minutos": 5, "custo": 10},
+                {"modo": "a-pe", "minutos": 25, "custo": 4},
+                {"modo": "onibus", "minutos": 15, "custo": 3},
+                {"modo": "bicicleta", "minutos": 15, "custo": 3},
+            ],
+        }
+        for extras, esperadas in [
+            ([], ["carro", "bicicleta", "onibus"]),
+            (["--so-viaveis"], ["bicicleta", "onibus"]),
+        ]:
+            with self.subTest(extras=extras):
+                result = self.executar_sem_links(dados, "--csv", "--so-equilibradas", *extras)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                linhas = list(csv.reader(io.StringIO(result.stdout), delimiter=";"))
+                self.assertEqual(linhas[0], ["modo", "minutos", "custo"])
+                self.assertEqual([linha[0] for linha in linhas[1:]], esperadas)
+
+        result = self.executar_sem_links(dados, "--so-equilibradas")
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("--so-equilibradas exige --csv", result.stderr)

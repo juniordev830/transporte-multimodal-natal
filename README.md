@@ -29,6 +29,13 @@ Versão inicial funcional por linha de comando, sem interface web. Usa apenas a 
 
 Use `python app.py exemplo.json --csv > relatorio.csv` para exportar o tempo e o custo de cada modo de transporte. O CSV usa ponto e vírgula, conserva a ordem do relatório e inclui o cabeçalho mesmo quando a seleção está vazia. O JSON continua sendo a saída padrão.
 
+Para exportar só as alternativas equilibradas, use
+`python app.py exemplo.json --csv --so-equilibradas --sem-links`. Se outro
+modo é pelo menos tão rápido e tão barato e melhora um dos dois critérios, a
+opção dominada fica de fora. Empates exatos continuam na lista. A opção pode
+ser combinada com `--so-viaveis` para também respeitar os tetos informados.
+
+
 Para exportar só as opções viáveis, informe `teto_reais` ou `teto_minutos` no
 JSON e combine `--csv --so-viaveis`. Se informar os dois tetos, a opção
 precisa atender a ambos, incluindo os valores exatamente no limite.
