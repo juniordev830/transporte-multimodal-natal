@@ -141,7 +141,9 @@ def rejeitar_constante_json(constante):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
-    parser.add_argument("--csv", action="store_true", help="Exportar o tempo e o custo de cada modo de transporte em CSV")
+    formato = parser.add_mutually_exclusive_group()
+    formato.add_argument("--csv", action="store_true", help="Exportar o tempo e o custo de cada modo de transporte em CSV")
+    formato.add_argument("--validar", action="store_true", help="Verificar o cenário sem emitir relatório")
     parser.add_argument("--sem-links", action="store_true", help="Comparar sem exigir endereços nem gerar links do Google Maps")
     parser.add_argument("--so-viaveis", action="store_true",
                         help="Exportar em CSV somente os modos dentro do tempo e orçamento informados")
@@ -194,6 +196,9 @@ def main():
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
         parser.exit(2, f"Erro nos dados ou na execução: {exc}\n")
+
+    if args.validar:
+        return
 
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     if args.csv:
