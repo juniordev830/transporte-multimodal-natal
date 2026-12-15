@@ -149,6 +149,8 @@ def main():
                         help="Exportar em CSV somente os modos sem alternativa melhor em tempo e custo")
     parser.add_argument("--ordenar", choices=("tempo", "custo"),
                         help="No CSV, ordenar por tempo (padrão) ou por custo")
+    parser.add_argument("--teto-minutos", metavar="MINUTOS", help="Simular outro limite de tempo")
+    parser.add_argument("--teto-reais", metavar="REAIS", help="Simular outro limite de orçamento")
     args = parser.parse_args()
     if args.ordenar is not None and not args.csv:
         parser.error("--ordenar exige --csv.")
@@ -170,6 +172,15 @@ def main():
         )
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
+        for campo, valor, minimo in (
+            ("teto_minutos", args.teto_minutos, 0.01),
+            ("teto_reais", args.teto_reais, 0),
+        ):
+            if valor is not None:
+                try:
+                    data[campo] = numero(json.loads(valor, parse_constant=rejeitar_constante_json), minimo)
+                except ValueError as exc:
+                    raise ValueError(f"--{campo.replace('_', '-')}: informe um limite numérico válido.") from exc
         result = run(data, incluir_links=not args.sem_links)
         if args.so_equilibradas:
             equilibradas = set(result["alternativas_equilibradas"])

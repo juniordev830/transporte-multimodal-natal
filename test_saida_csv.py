@@ -31,6 +31,31 @@ class ExportacaoCliTest(unittest.TestCase):
             input=json.dumps(data), capture_output=True, text=True, encoding="utf-8", timeout=5,
         )
 
+    def test_simula_tetos_sem_editar_estimativas(self):
+        dados = {
+            "teto_minutos": 60,
+            "modos": [
+                {"modo": "carro", "minutos": 12, "custo": 18},
+                {"modo": "onibus", "minutos": 20, "custo": 5},
+                {"modo": "bicicleta", "minutos": 25, "custo": 0},
+            ],
+        }
+        flags = ("--teto-minutos", "20", "--teto-reais", "5")
+        result = self.executar_sem_links(dados, *flags)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["dentro_do_limite"], ["onibus"])
+        original = self.executar_sem_links(dados)
+        self.assertEqual(json.loads(original.stdout)["dentro_do_limite"], ["carro", "onibus", "bicicleta"])
+        focused = self.executar_sem_links(dados, "--csv", "--so-viaveis", *flags)
+        self.assertEqual(focused.returncode, 0, focused.stderr)
+        rows = list(csv.reader(io.StringIO(focused.stdout), delimiter=";"))
+        self.assertEqual(rows[1:], [["onibus", "20", "5"]])
+        for name, value in (("--teto-reais", "-1"), ("--teto-minutos", "0"), ("--teto-minutos", "NaN")):
+            with self.subTest(name=name, value=value):
+                invalid = self.executar_sem_links(dados, name, value)
+                self.assertEqual(invalid.returncode, 2)
+                self.assertEqual(invalid.stdout, "")
+
     def test_relatorio_sem_links_omite_enderecos_e_preserva_comparacao(self):
         dados = {
             "origem": "Endereco Ficticio A",
