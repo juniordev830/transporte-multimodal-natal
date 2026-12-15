@@ -58,6 +58,12 @@ A comparação recebe um objeto JSON com `origem`, `destino` e uma lista `modos`
 Arquivos e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Entradas maiores são rejeitadas antes da comparação das alternativas.
 
 
+Para testar outros limites sem editar o cenário, use
+`python app.py exemplo.json --sem-links --teto-minutos 35 --teto-reais 12.50`.
+Cada opção substitui só o teto correspondente do JSON nesta execução.
+Os limites são inclusivos, com ponto decimal; funcionam tanto no JSON
+quanto com `--csv --so-viaveis`.
+
 ## Novo recurso
 
 `teto_reais` e `teto_minutos` são filtros opcionais para identificar os modos que cabem no orçamento e tempo do usuário. No JSON com filtros, `mais_rapida_dentro_do_limite` e `mais_barata_dentro_do_limite` mostram as melhores opções viáveis. Para o menor custo, o desempate é pelo menor tempo e depois pelo nome do modo. Se nenhuma opção atender aos limites, os dois campos ficam `null`. A comparação geral e o CSV não mudam. Usa valores cadastrados, não tarifas atuais.
