@@ -6,14 +6,22 @@ Compare custo e tempo de carro, ônibus, bicicleta e caminhada usando suas estim
 
 ## Rodar
 
-Python 3.10 ou mais recente. Cada execução lê um JSON local e imprime outro JSON no terminal.
+Python 3.10 ou mais recente. Por padrão, o programa lê um cenário JSON local e imprime o relatório em JSON.
 
 ```bash
-python app.py exemplo.json
+python app.py exemplo.json --sem-links
 python -m unittest -v
 ```
 
 ## Uso
+
+Para verificar um cenário em um script sem emitir relatório, use
+`python app.py exemplo.json --validar --sem-links`. Com dados válidos, o
+comando termina com código 0 e não imprime nada. Com dados inválidos,
+termina com código 2 e mostra o erro no stderr. A verificação aceita
+entrada padrão (`-`) e as substituições de teto, mas não aceita opções
+de exportação CSV. Use `--sem-links` para não exigir endereços nem gerar links.
+
 
 Passe custo em reais e duração em minutos para cada opção. O programa destaca as alternativas em que nenhuma outra é pelo menos tão boa nos dois critérios e melhor em um deles. O relatório também indica `mais_rapida` (desempate pelo menor custo) e `mais_barata` (desempate pelo menor tempo). É necessário informar ao menos um modo. Os valores são estimativas fornecidas por você, não preços ou tempos consultados em tempo real. Custos, durações e limites precisam ser números finitos; valores fora do intervalo numérico são rejeitados sem gerar relatório parcial.
 
