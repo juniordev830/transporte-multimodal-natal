@@ -36,3 +36,25 @@ class ValidarCliTests(unittest.TestCase):
         r = self.executar("exemplo.json", "--validar", "--csv")
         self.assertEqual((r.returncode, r.stdout), (2, b""))
         self.assertIn(b"--validar", r.stderr)
+
+    def test_estrito_aceita_exemplo_e_rejeita_uso_sem_validar(self):
+        r = self.executar("exemplo.json", "--validar", "--estrito", "--sem-links")
+        self.assertEqual((r.returncode, r.stdout, r.stderr), (0, b"", b""))
+        r = self.executar("arquivo-inexistente.json", "--estrito", "--sem-links")
+        self.assertEqual((r.returncode, r.stdout), (2, b""))
+        self.assertIn(b"--estrito exige --validar", r.stderr)
+
+    def test_estrito_detecta_campo_extra_na_raiz_ou_no_modo(self):
+        casos = (
+            (b'{"teto_minuto":20,"modos":[{"modo":"onibus","minutos":42,"custo":4}]}',
+             b"desconhecido no cen"),
+            (b'{"modos":[{"modo":"onibus","minutos":42,"custo":4,"custo_reais":3}]}',
+             b"desconhecido no modo 1"),
+        )
+        for entrada, mensagem in casos:
+            with self.subTest(entrada=entrada):
+                r = self.executar("-", "--validar", "--estrito", "--sem-links", entrada=entrada)
+                self.assertEqual((r.returncode, r.stdout), (2, b""))
+                self.assertIn(mensagem, r.stderr)
+                r = self.executar("-", "--validar", "--sem-links", entrada=entrada)
+                self.assertEqual((r.returncode, r.stdout, r.stderr), (0, b"", b""))

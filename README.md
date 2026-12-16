@@ -22,6 +22,12 @@ termina com código 2 e mostra o erro no stderr. A verificação aceita
 entrada padrão (`-`) e as substituições de teto, mas não aceita opções
 de exportação CSV. Use `--sem-links` para não exigir endereços nem gerar links.
 
+Para detectar erros de digitação em cenários novos, use
+`python app.py exemplo.json --validar --estrito --sem-links`. Por exemplo,
+`teto_minuto` (sem o **s**) é rejeitado em vez de passar despercebido.
+A validação estrita verifica os campos na raiz e dentro dos modos.
+Sem `--estrito`, campos extras continuam aceitos por compatibilidade.
+
 
 Passe custo em reais e duração em minutos para cada opção. O programa destaca as alternativas em que nenhuma outra é pelo menos tão boa nos dois critérios e melhor em um deles. O relatório também indica `mais_rapida` (desempate pelo menor custo) e `mais_barata` (desempate pelo menor tempo). É necessário informar ao menos um modo. Os valores são estimativas fornecidas por você, não preços ou tempos consultados em tempo real. Custos, durações e limites precisam ser números finitos; valores fora do intervalo numérico são rejeitados sem gerar relatório parcial.
 
