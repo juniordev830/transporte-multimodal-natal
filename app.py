@@ -138,12 +138,24 @@ def rejeitar_constante_json(constante):
     raise ValueError(f"Constante numérica inválida em JSON: {constante}.")
 
 
+def verificar_campos(data):
+    if set(data) - {"origem", "destino", "modos", "teto_minutos", "teto_reais"}:
+        raise ValueError("Campo desconhecido no cenário. Confira origem, destino, modos, teto_minutos e teto_reais.")
+    modos = data.get("modos")
+    if isinstance(modos, list):
+        for indice, modo in enumerate(modos, start=1):
+            if isinstance(modo, dict) and set(modo) - {"modo", "minutos", "custo"}:
+                raise ValueError(f"Campo desconhecido no modo {indice}. Confira modo, minutos e custo.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
     formato = parser.add_mutually_exclusive_group()
     formato.add_argument("--csv", action="store_true", help="Exportar o tempo e o custo de cada modo de transporte em CSV")
     formato.add_argument("--validar", action="store_true", help="Verificar o cenário sem emitir relatório")
+    parser.add_argument("--estrito", action="store_true",
+                        help="Com --validar, rejeitar campos desconhecidos do cenário e dos modos")
     parser.add_argument("--sem-links", action="store_true", help="Comparar sem exigir endereços nem gerar links do Google Maps")
     parser.add_argument("--so-viaveis", action="store_true",
                         help="Exportar em CSV somente os modos dentro do tempo e orçamento informados")
@@ -154,6 +166,8 @@ def main():
     parser.add_argument("--teto-minutos", metavar="MINUTOS", help="Simular outro limite de tempo")
     parser.add_argument("--teto-reais", metavar="REAIS", help="Simular outro limite de orçamento")
     args = parser.parse_args()
+    if args.estrito and not args.validar:
+        parser.error("--estrito exige --validar.")
     if args.ordenar is not None and not args.csv:
         parser.error("--ordenar exige --csv.")
     if args.so_viaveis and not args.csv:
@@ -174,6 +188,8 @@ def main():
         )
         if not isinstance(data, dict):
             raise ValueError("A entrada deve ser um objeto JSON.")
+        if args.estrito:
+            verificar_campos(data)
         for campo, valor, minimo in (
             ("teto_minutos", args.teto_minutos, 0.01),
             ("teto_reais", args.teto_reais, 0),
