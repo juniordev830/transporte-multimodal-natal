@@ -65,7 +65,7 @@ def por_custo(item):
     return item["custo"], item["minutos"], item["modo"]
 
 
-def run(data, *, incluir_links=True):
+def run(data, *, incluir_links=True, selecionar_modos=None):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
     modos = data.get("modos")
@@ -88,8 +88,18 @@ def run(data, *, incluir_links=True):
         elif modo not in MODOS:
             raise ValueError("Modo desconhecido.")
         opcoes.append(opcao)
-    if not opcoes:
-        raise ValueError("Informe ao menos um modo de transporte.")
+    if selecionar_modos is not None:
+        selecionados = set()
+        for nome in selecionar_modos:
+            modo = modo_chave(nome)
+            if modo not in vistos:
+                raise ValueError("Cada --modo precisa identificar um modo presente no cenário.")
+            if modo in selecionados:
+                raise ValueError("Não repita um modo em --modo.")
+            selecionados.add(modo)
+        if not selecionados:
+            raise ValueError("Selecione ao menos um modo.")
+        opcoes = [item for item in opcoes if item["modo"] in selecionados]
     opcoes.sort(key=lambda item: (item["minutos"], item["custo"], item["modo"]))
     melhores = []
     for item in opcoes:
@@ -165,6 +175,8 @@ def main():
                         help="No CSV, ordenar por tempo (padrão) ou por custo")
     parser.add_argument("--teto-minutos", metavar="MINUTOS", help="Simular outro limite de tempo")
     parser.add_argument("--teto-reais", metavar="REAIS", help="Simular outro limite de orçamento")
+    parser.add_argument("--modo", action="append", metavar="MODO",
+                        help="Comparar só os modos selecionados; pode ser repetido")
     args = parser.parse_args()
     if args.estrito and not args.validar:
         parser.error("--estrito exige --validar.")
@@ -199,7 +211,7 @@ def main():
                     data[campo] = numero(json.loads(valor, parse_constant=rejeitar_constante_json), minimo)
                 except ValueError as exc:
                     raise ValueError(f"--{campo.replace('_', '-')}: informe um limite numérico válido.") from exc
-        result = run(data, incluir_links=not args.sem_links)
+        result = run(data, incluir_links=not args.sem_links, selecionar_modos=args.modo)
         if args.so_equilibradas:
             equilibradas = set(result["alternativas_equilibradas"])
             result["opcoes"] = [item for item in result["opcoes"] if item["modo"] in equilibradas]

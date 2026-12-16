@@ -78,6 +78,20 @@ Cada opção substitui só o teto correspondente do JSON nesta execução.
 Os limites são inclusivos, com ponto decimal; funcionam tanto no JSON
 quanto com `--csv --so-viaveis`.
 
+## Simular modos disponíveis
+
+Se o carro não estiver disponível, compare ônibus e bicicleta sem editar o cenário:
+
+```bash
+python app.py exemplo.json --sem-links --modo ônibus --modo bicicleta
+```
+
+No exemplo, a saída lista bicicleta (28 min, R$ 0) e ônibus (42 min, R$ 5).
+Bicicleta passa a ser a mais rápida e a mais barata entre os modos escolhidos.
+Os rankings, as alternativas equilibradas e os tetos são recalculados para a seleção.
+A opção também funciona com CSV. Todos os modos do arquivo continuam sendo
+validados; nomes ausentes do cenário e seleções repetidas retornam código 2.
+
 ## Novo recurso
 
 `teto_reais` e `teto_minutos` são filtros opcionais para identificar os modos que cabem no orçamento e tempo do usuário. No JSON com filtros, `mais_rapida_dentro_do_limite` e `mais_barata_dentro_do_limite` mostram as melhores opções viáveis. Para o menor custo, o desempate é pelo menor tempo e depois pelo nome do modo. Se nenhuma opção atender aos limites, os dois campos ficam `null`. A comparação geral e o CSV não mudam. Usa valores cadastrados, não tarifas atuais.
