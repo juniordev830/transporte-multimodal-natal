@@ -75,6 +75,8 @@ Arquivos e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Entrada
 Para testar outros limites sem editar o cenário, use
 `python app.py exemplo.json --sem-links --teto-minutos 35 --teto-reais 12.50`.
 Cada opção substitui só o teto correspondente do JSON nesta execução.
+Com `--validar`, o teto original também precisa ser válido; uma substituição
+não esconde um campo inválido no arquivo.
 Os limites são inclusivos, com ponto decimal; funcionam tanto no JSON
 quanto com `--csv --so-viaveis`.
 
