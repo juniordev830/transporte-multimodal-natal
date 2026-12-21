@@ -32,6 +32,19 @@ class ValidarCliTests(unittest.TestCase):
         self.assertEqual((r.returncode, r.stdout), (2, b""))
         self.assertIn(b"Erro nos dados", r.stderr)
 
+    def test_simular_limite_nao_esconde_limite_invalido_durante_validacao(self):
+        for campo, opcao in (("teto_reais", "--teto-reais"),
+                              ("teto_minutos", "--teto-minutos")):
+            with self.subTest(campo=campo):
+                entrada = (f'{{"{campo}":-1,"modos":'
+                           '[{"modo":"bicicleta","minutos":42,"custo":0}]}').encode()
+                flags = ("-", "--sem-links", opcao, "50")
+                validacao = self.executar(*flags, "--validar", entrada=entrada)
+                self.assertEqual((validacao.returncode, validacao.stdout), (2, b""))
+                self.assertIn(campo.encode(), validacao.stderr)
+                simulacao = self.executar(*flags, entrada=entrada)
+                self.assertEqual(simulacao.returncode, 0, simulacao.stderr)
+
     def test_validar_nao_pode_ser_combinado_com_csv(self):
         r = self.executar("exemplo.json", "--validar", "--csv")
         self.assertEqual((r.returncode, r.stdout), (2, b""))

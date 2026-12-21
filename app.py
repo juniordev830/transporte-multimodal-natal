@@ -206,6 +206,11 @@ def main():
             ("teto_minutos", args.teto_minutos, 0.01),
             ("teto_reais", args.teto_reais, 0),
         ):
+            if valor is not None and args.validar and campo in data:
+                try:
+                    numero(data[campo], minimo)
+                except ValueError as exc:
+                    raise ValueError(f"{campo}: limite inválido no cenário original.") from exc
             if valor is not None:
                 try:
                     data[campo] = numero(json.loads(valor, parse_constant=rejeitar_constante_json), minimo)
