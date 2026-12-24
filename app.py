@@ -2,13 +2,20 @@
 
 
 from math import isfinite
-from unicodedata import combining, normalize
+from unicodedata import category, combining, normalize
 
 
 def texto(value):
     if not isinstance(value, str) or not value.strip():
         raise ValueError("Use texto não vazio.")
     return value.strip()
+
+
+def endereco(value):
+    normalizado = texto(value)
+    if any(category(c) in ("Cc", "Cs") for c in value):
+        raise ValueError("Endereço com caractere de controle ou Unicode inválido.")
+    return normalizado
 
 
 def numero(value, minimo=0):
@@ -45,15 +52,15 @@ def rota(origem, destino, modo="carro", paradas=(), evitar_pedagios=False):
         raise ValueError("As paradas devem ser uma sequência de endereços.")
     try:
         from itertools import islice
-        pontos = [texto(parada) for parada in islice(paradas, 4)]
+        pontos = [endereco(parada) for parada in islice(paradas, 4)]
     except TypeError as exc:
         raise ValueError("As paradas devem ser uma sequência de endereços.") from exc
     if len(pontos) > 3 or any("|" in parada for parada in pontos):
         raise ValueError("Use até 3 paradas por link e evite o caractere |.")
     chave = modo_chave(modo)
     if chave not in MODOS:
-        raise ValueError(f"Modo desconhecido: {modo}")
-    params = {"origin": texto(origem), "destination": texto(destino), "travelmode": MODOS[chave]}
+        raise ValueError("Modo desconhecido. Use carro, a-pe, bicicleta ou onibus.")
+    params = {"origin": endereco(origem), "destination": endereco(destino), "travelmode": MODOS[chave]}
     if pontos:
         params["waypoints"] = "|".join(pontos)
     if evitar_pedagios:
@@ -74,7 +81,7 @@ def run(data, *, incluir_links=True, selecionar_modos=None):
     ):
         raise ValueError("Informe ao menos um modo (1 a 4 modos como objetos).")
     if incluir_links:
-        origem, destino = texto(data["origem"]), texto(data["destino"])
+        origem, destino = endereco(data["origem"]), endereco(data["destino"])
     opcoes = []
     vistos = set()
     for item in modos:
@@ -128,18 +135,51 @@ def run(data, *, incluir_links=True, selecionar_modos=None):
 import argparse
 from contextlib import nullcontext
 import sys
+import os
+import stat
 from relatorio_csv import escrever_csv
 import json
 from pathlib import Path
 
 MAX_JSON_BYTES = 1_000_000
+VERSION = "1.0.0"
+
+
+class ParserPrivado(argparse.ArgumentParser):
+    def parse_args(self, args=None, namespace=None):
+        self._parsing = True
+        try:
+            return super().parse_args(args, namespace)
+        finally:
+            self._parsing = False
+
+    def error(self, message):
+        if getattr(self, "_parsing", False):
+            message = "Argumentos inválidos. Consulte --help."
+        super().error(message)
+
+
+def abrir_arquivo_regular(caminho):
+    # Teste antes de abrir e no descritor, evitando FIFO/dispositivo.
+    if not stat.S_ISREG(Path(caminho).stat().st_mode):
+        raise ValueError("A entrada deve ser um arquivo regular ou stdin.")
+    fd = os.open(caminho, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) |
+                 getattr(os, "O_BINARY", 0))
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise ValueError("A entrada deve ser um arquivo regular ou stdin.")
+        return os.fdopen(fd, "rb")
+    except BaseException:
+        os.close(fd)
+        raise
+
 
 
 def objeto_sem_campos_repetidos(pares):
     objeto = {}
     for chave, valor in pares:
         if chave in objeto:
-            raise ValueError(f"Campo JSON repetido: {chave!r}.")
+            raise ValueError("Campo JSON repetido.")
         objeto[chave] = valor
     return objeto
 
@@ -159,7 +199,8 @@ def verificar_campos(data):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = ParserPrivado(description=__doc__)
+    parser.add_argument("--version", action="version", version=VERSION)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
     formato = parser.add_mutually_exclusive_group()
     formato.add_argument("--csv", action="store_true", help="Exportar o tempo e o custo de cada modo de transporte em CSV")
@@ -188,7 +229,7 @@ def main():
         parser.error("--so-equilibradas exige --csv.")
 
     try:
-        entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
+        entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else abrir_arquivo_regular(args.entrada)
         with entrada as source:
             raw = source.read(MAX_JSON_BYTES + 1)
         if len(raw) > MAX_JSON_BYTES:
@@ -227,7 +268,11 @@ def main():
             result["opcoes"] = [item for item in result["opcoes"] if item["modo"] in viaveis]
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
-    except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
+    except OSError:
+        parser.exit(2, "Erro nos dados ou na execução: não foi possível ler a entrada.\n")
+    except UnicodeError:
+        parser.exit(2, "Erro nos dados: codificação ou texto Unicode inválido.\n")
+    except (KeyError, TypeError, ValueError) as exc:
         parser.exit(2, f"Erro nos dados ou na execução: {exc}\n")
 
     if args.validar:

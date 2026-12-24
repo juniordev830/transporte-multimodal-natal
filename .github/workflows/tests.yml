@@ -16,3 +16,4 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: python -m unittest discover -v
+      - run: python benchmark.py
