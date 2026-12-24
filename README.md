@@ -4,6 +4,31 @@
 
 Compare custo e tempo de carro, ônibus, bicicleta e caminhada usando suas estimativas.
 
+## Mapa de arquitetura
+
+<!-- mapa-arquitetura: comparador-multimodal-v1 -->
+
+```mermaid
+flowchart TD
+    subgraph Entrada
+        A["JSON local ou stdin"] --> B["app.py · validação CLI"]
+    end
+    subgraph Comparação
+        B --> C["app.py · run"]
+        C --> D["Normalização de modos, custo e tempo"]
+        D --> E["Filtros, ranking e fronteira de equilíbrio"]
+        C -.-> F["rota · URL opcional, sem rede"]
+    end
+    subgraph Saída
+        E --> G["JSON no terminal"]
+        E --> H["relatorio_csv.py · CSV"]
+        F -.-> G
+        F -.-> H
+    end
+    classDef node fill:#eff3ff,stroke:#6776a9,color:#20283e
+    class A,B,C,D,E,F,G,H node
+```
+
 ## Rodar
 
 Python 3.10 ou mais recente. Por padrão, o programa lê um cenário JSON local e imprime o relatório em JSON.
@@ -37,7 +62,7 @@ Os links seguem a documentação de [Maps URLs](https://developers.google.com/ma
 
 ## Estado do projeto
 
-Versão inicial funcional por linha de comando, sem interface web. Usa apenas a biblioteca padrão do Python. Os testes executam os exemplos e verificam as regras do projeto.
+Versão local 1.0.0 por linha de comando, sem interface web. Usa apenas a biblioteca padrão do Python. Os testes executam os exemplos e verificam as regras do projeto.
 
 ## Exportação para planilha
 
@@ -69,7 +94,7 @@ cat exemplo.json | python app.py -
 
 A comparação recebe um objeto JSON com `origem`, `destino` e uma lista `modos` contendo de 1 a 4 objetos. Com `--sem-links`, origem e destino podem ser omitidos. Os modos reconhecidos são carro, ônibus, bicicleta e caminhada (`a-pe`); entradas inválidas são rejeitadas sem tentar calcular alternativas.
 
-Arquivos e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Entradas maiores são rejeitadas antes da comparação das alternativas.
+A leitura não altera os dados. Arquivos regulares e entrada padrão JSON são limitados a 1 MB (1.000.000 bytes). Entradas maiores são rejeitadas antes da comparação das alternativas.
 
 
 Para testar outros limites sem editar o cenário, use
@@ -109,3 +134,15 @@ Mantido por [João Junior](https://github.com/juniordev830).
 Para compartilhar só custos e tempos, use `python app.py exemplo.json --sem-links` (JSON) ou `python app.py exemplo.json --csv --sem-links` (CSV). O programa não gera links nesse modo e mantém os mesmos cálculos. A saída padrão sem a opção continua incluindo os links.
 
 Consulte [tratamento de localização](docs/PRIVACIDADE_LOCALIZACAO.md) antes de usar endereços reais ou publicar relatórios.
+
+## Distribuição, licença e desempenho
+
+Use `python app.py --version`. A distribuição de fontes preserva a
+[licença MIT](LICENSE), não inclui runtimes nem dados privados.
+O [guia de distribuição](docs/DISTRIBUICAO.md) descreve instalação limpa,
+ZIP reproduzível, validação, limites e reversão.
+
+`python benchmark.py` mede a CLI completa em sete execuções por cenário,
+dados sintéticos (Linux x86-64, Python 3.12.16). Medianas locais: 1 modo /
+128 bytes, 34,49 ms; 4 modos / 1.024 bytes, 31,01 ms; 4 modos / 1 MB,
+36,91 ms. Não são previsões de viagem.
